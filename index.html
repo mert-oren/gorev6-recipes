@@ -1,0 +1,96 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recipes</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body>
+
+    <main class="p-6 max-w-6xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6">Recipes</h1>
+        <div id="cardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </main>
+
+    <script>
+        const API_URL = "https://dummyjson.com/recipes";
+        const cardSection = document.querySelector("#cardsContainer");
+
+        fetch(API_URL)
+            .then((res) => {
+                return res.json();
+            })
+            .then((data) => {
+                const allRecipes = data.recipes;
+
+                const createdCards = allRecipes.map((food) => {
+                    const labelList = food.tags.map((tagItem) => {
+                        return `<div class="badge badge-outline">${tagItem}</div>`;
+                    }).join("");
+
+                    const starCount = Math.round(food.rating);
+                    const starText =
+                        "★".repeat(starCount) + "☆".repeat(5 - starCount);
+
+                    const cardTemplate = `
+                        <div class="card bg-base-100 shadow-sm">
+                            <figure>
+                                <img
+                                    src="${food.image}"
+                                    alt="${food.name}"
+                                    class="w-full h-48 object-cover"
+                                />
+                            </figure>
+
+                            <div class="card-body">
+                                <h2 class="card-title">${food.name}</h2>
+
+                                <div class="flex flex-wrap gap-2">
+                                    <div class="badge badge-primary">${food.cuisine}</div>
+                                    <div class="badge badge-secondary">${food.difficulty}</div>
+                                    <div class="badge badge-accent">${food.caloriesPerServing} kcal</div>
+                                </div>
+
+                                <div class="text-sm opacity-70">
+                                    <p>
+                                        Prep: ${food.prepTimeMinutes} min |
+                                        Cook: ${food.cookTimeMinutes} min |
+                                        Servings: ${food.servings}
+                                    </p>
+                                </div>
+
+                                <p class="text-sm">
+                                    <span class="text-yellow-500">${starText}</span>
+                                    <span class="text-gray-500">
+                                        ${food.rating} - ${food.reviewCount} reviews
+                                    </span>
+                                </p>
+
+                                <div class="card-actions flex flex-wrap gap-2">
+                                    ${labelList}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    return cardTemplate;
+                });
+
+                cardSection.innerHTML = createdCards.join("");
+            })
+            .catch((err) => {
+                console.error("Bir hata oluştu:", err);
+
+                cardSection.innerHTML = `
+                    <p class="text-red-500 font-semibold">
+                        Tarifler yüklenirken bir hata oluştu.
+                    </p>
+                `;
+            });
+    </script>
+</body>
+
+</html>
